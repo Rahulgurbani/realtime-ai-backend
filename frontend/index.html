@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Realtime AI WebSocket (Streaming)</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background: #fafafa;
+    }
+
+    h2 {
+      margin-bottom: 10px;
+    }
+
+    input {
+      width: 400px;
+      padding: 8px;
+      font-size: 14px;
+    }
+
+    button {
+      padding: 8px 14px;
+      font-size: 14px;
+      margin-left: 5px;
+      cursor: pointer;
+    }
+
+    pre {
+      margin-top: 20px;
+      padding: 15px;
+      background: #f0f0f0;
+      height: 350px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Realtime AI Chat (WebSocket + Streaming)</h2>
+
+  <input id="msg" placeholder="Type your message..." />
+  <button onclick="sendMessage()">Send</button>
+
+  <pre id="log"></pre>
+
+  <script>
+    // Generate unique session ID per browser load
+    const sessionId = crypto.randomUUID();
+
+    const ws = new WebSocket(
+      `ws://localhost:8000/ws/session/${sessionId}`
+    );
+
+    ws.onopen = () => {
+      appendText(`Connected (session: ${sessionId})\n\n`);
+    };
+
+    // 🔥 STREAMING: append tokens directly
+    ws.onmessage = (event) => {
+      const log = document.getElementById("log");
+      log.textContent += event.data;
+      log.scrollTop = log.scrollHeight;
+    };
+
+    ws.onclose = () => {
+      appendText("\n\n[Connection closed]");
+    };
+
+    ws.onerror = (err) => {
+      console.error("WebSocket error", err);
+    };
+
+    function sendMessage() {
+      const input = document.getElementById("msg");
+      if (!input.value.trim()) return;
+
+      appendText(`\n\nYou: ${input.value}\nAI: `);
+      ws.send(input.value);
+      input.value = "";
+    }
+
+    function appendText(text) {
+      const log = document.getElementById("log");
+      log.textContent += text;
+      log.scrollTop = log.scrollHeight;
+    }
+  </script>
+
+</body>
+</html>
